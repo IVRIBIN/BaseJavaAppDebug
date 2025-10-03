@@ -1,0 +1,60 @@
+#Запусаем MailDev на лоальной машине 
+	maildev start
+		или
+	maildev --ip 0.0.0.0 --smtp 1025 --web 1080 (с доступом из вне, но у меня работает и без этого)
+
+# Развернуть PostgreSQL
+	kubectl apply -f postgres-pvc.yaml
+	kubectl apply -f postgres-deployment.yaml
+	kubectl apply -f postgres-service.yaml
+
+# Дождаться запуска PostgreSQL
+	kubectl wait --for=condition=ready pod -l app=postgres --timeout=60s
+
+# Развернуть Java-приложение (Помни про политику оновления образа параметром imagePullPolicy)
+	kubectl apply -f app-deployment.yaml
+	kubectl apply -f app-service.yaml
+
+# Получем внешний сервис
+	minikube service java-app-service
+	
+#Обновление образа
+	Остановить deployment
+		kubectl delete deployment java-app
+	Помни дурашка, в app-deployment.yaml атрибут imagePullPolicy управляет политикой загрузки образа, либо ставь Always (всегда грузить с DockerHub)
+	и для каждой правки обновляй на DockerHub
+		docker build -t ivribin/java_app_db:1.0.0 .
+		docker push ivribin/java_app_db:1.0.0
+	Или поставь Never и заливай образ сразу в minikube
+		Собрать образ в локальном DockerHub
+			docker build -t ivribin/java_app_db:1.0.0 .
+		Показать образы minikube
+			minikube image ls
+		Удалить образ minikube, если надо обновить
+			minikube image rm ivribin/java_app_db:1.0.0
+		Загрузить образ из локального Docker в Minikube
+			minikube image load ivribin/java_app_db:1.0.0
+	Запустить deployment
+		kubectl apply -f app-deployment.yaml
+	Получить сервис
+		minikube service java-app-service
+
+============================================
+======Полезные команды======================
+Получить образы minikube
+	minikube image ls
+	
+Получить логи pod:
+	kubectl logs -l app=postgres
+	kubectl logs -l app=java-app
+
+Получить deployments, services, pvc
+	kubectl get deployments
+	kubectl get services
+	kubectl get pvc
+	
+Смена пароль пользователя db:
+	Если нужно просто подцепиться: 
+		kubectl exec -it postgres-5b8b9966c4-n8rqb -- psql -U postgres -d postgres
+	Сразу выполнить скрипт
+		kubectl exec -it postgres-5b8b9966c4-n8rqb -- psql -U postgres -d postgres -c "ALTER USER postgres WITH PASSWORD 'admin';"

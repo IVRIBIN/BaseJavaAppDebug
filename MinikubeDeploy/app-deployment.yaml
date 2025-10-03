@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: java-app
+  template:
+    metadata:
+      labels:
+        app: java-app
+    spec:
+      containers:
+      - name: java-app
+        image: ivribin/java_app_db:1.0.0
+        imagePullPolicy: Never  #Политика загрузки образа Never/IfNotPresent/Always Всегда локальный/Если нет локального/Всегда загружать   
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: "jdbc:postgresql://postgres:5432/postgres"
+        - name: SPRING_DATASOURCE_USERNAME
+          value: "postgres"
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: "admin"
+        #Для maildev
+        - name: MAILDEV_SMTP_HOST
+          value: "host.docker.internal"
+        - name: MAILDEV_SMTP_PORT
+          value: "1025"

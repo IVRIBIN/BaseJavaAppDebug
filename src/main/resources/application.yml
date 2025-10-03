@@ -1,0 +1,43 @@
+server:
+  error:
+    include-message: always
+    include-binding-errors: always
+  port: 8080
+
+spring:
+  datasource:
+    #Для localhost
+    password: admin
+    username: postgres
+    url: jdbc:postgresql://localhost:5432/postgres
+  jpa:
+    hibernate:
+      #ddl-auto: create-drop
+      #ddl-auto: create
+      #ddl-auto: none
+      ddl-auto: update
+      format_sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+  #Параметры локалки для mailDev
+  mail:
+    host: localhost
+    #host: host.docker.internal
+    port: 1025
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+    debug: true
+
+#  session:
+#    store-type: jdbc
+#    jdbc:
+#      initialize-schema: always #always #neve
+#    timeout: 300
+#  batch:
+#    jdbc:
+#      initialize-schema: always
